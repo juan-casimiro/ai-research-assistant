@@ -12,7 +12,7 @@ import main
 
 class IngestRequestValidationTests(unittest.TestCase):
     def test_rejects_empty_and_oversized_documents_before_embedding(self):
-        for text in ("", "   ", "x" * 100_001):
+        for text in ("", "   ", "x" * 500_001):
             with self.subTest(length=len(text)):
                 with self.assertRaises(ValidationError):
                     main.IngestRequest(text=text, source="test.txt")
@@ -23,9 +23,13 @@ class IngestRequestValidationTests(unittest.TestCase):
                 with self.assertRaises(ValidationError):
                     main.IngestRequest(text="test document", source=source)
 
+    def test_accepts_corpus_sized_document(self):
+        # Full-paper PDF text from the local corpus reaches ~210k characters.
+        self.assertEqual(len(main.IngestRequest(text="x" * 250_000, source="paper.pdf").text), 250_000)
+
     def test_accepts_boundaries_and_trims_surrounding_whitespace(self):
-        request = main.IngestRequest(text="x" * 100_000, source="s" * 512)
-        self.assertEqual(len(request.text), 100_000)
+        request = main.IngestRequest(text="x" * 500_000, source="s" * 512)
+        self.assertEqual(len(request.text), 500_000)
         self.assertEqual(len(request.source), 512)
         trimmed = main.IngestRequest(text=" test document ", source=" test.txt ")
         self.assertEqual(trimmed.text, "test document")

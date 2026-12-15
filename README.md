@@ -166,11 +166,11 @@ Compose publishes only `127.0.0.1:8000`, and host Uvicorn execution must use
 container port. The gateway authenticates its own requests; this does not protect
 a separately exposed RAG API. Other local processes can call the service.
 
-`POST /ingest` accepts nonblank text up to 100,000 characters and a nonblank
+`POST /ingest` accepts nonblank text up to 500,000 characters and a nonblank
 source label up to 512 characters, rejecting larger values before embedding.
 These limits bound a single ingestion operation; they do not replace HTTP body
 limits, authentication, quotas or worker resource limits for a future remote deployment.
-Large corpus imports should use the local ingestion workflow.
+Full-paper corpus text (the largest current extract is about 210,000 characters) fits within the limit.
 
 ## Features
 
